@@ -152,6 +152,10 @@ export const guide: Record<Locale, GuideContent> = {
         "Responsabilidad"
       ],
       [
+        "guias",
+        "Guías"
+      ],
+      [
         "fuentes",
         "Fuentes"
       ],
@@ -553,6 +557,10 @@ export const guide: Record<Locale, GuideContent> = {
       [
         "responsabilidad",
         "Responsibility"
+      ],
+      [
+        "guias",
+        "Guides"
       ],
       [
         "fuentes",

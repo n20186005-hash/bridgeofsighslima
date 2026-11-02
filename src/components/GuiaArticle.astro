@@ -1,0 +1,266 @@
+---
+// Renderiza una página temática (guía) en español con su jerarquía de
+// navegación, índice de secciones, preguntas frecuentes, fuentes y enlaces
+// internos relacionados.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PhotoCredit from './PhotoCredit.astro';
+import type { GuiaPage } from '../data/guias/types';
+import { getGuia } from '../data/guias';
+
+interface Props { pagina: GuiaPage; }
+const { pagina: p } = Astro.props;
+
+// Correspondencia entre la imagen local usada y su ficha de autoría (CC BY-SA 4.0).
+const creditos: Record<string, 'hero' | 'bridge' | 'bajada' | 'ermita'> = {
+  '/images/puente-suspiros-hero.jpg': 'hero',
+  '/images/puente-suspiros-madera.jpg': 'bridge',
+  '/images/bajada-de-banos.jpg': 'bajada',
+  '/images/puente-ermita.jpg': 'ermita'
+};
+const credito = p.imagen ? creditos[p.imagen] : undefined;
+
+const SITE = 'https://bridgeofsighslima.com';
+const homeUrl = SITE + '/';
+const pageUrl = SITE + '/' + p.slug + '/';
+
+const grupoColor: Record<string, string> = {
+  A: 'bg-[#6e2430]/10 text-[#6e2430]',
+  B: 'bg-[#24574d]/12 text-[#24574d]',
+  C: 'bg-[#d89a2b]/18 text-[#7a5311]',
+  D: 'bg-[#24574d]/12 text-[#24574d]',
+  E: 'bg-[#6e2430]/10 text-[#6e2430]',
+  F: 'bg-[#d89a2b]/18 text-[#7a5311]'
+};
+
+const relacionadas = p.relacionadas
+  .map((slug) => getGuia(slug))
+  .filter((g): g is GuiaPage => Boolean(g));
+
+const imagePath = p.imagen ?? '/og-cover.svg';
+
+const breadcrumb = {
+  '@type': 'BreadcrumbList',
+  '@id': pageUrl + '#breadcrumb',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: homeUrl },
+    { '@type': 'ListItem', position: 2, name: 'Guías del Puente de los Suspiros', item: homeUrl + '#guias' },
+    { '@type': 'ListItem', position: 3, name: p.grupoTitulo, item: homeUrl + '#guias' },
+    { '@type': 'ListItem', position: 4, name: p.h1, item: pageUrl }
+  ]
+};
+
+const webPage = {
+  '@type': 'WebPage',
+  '@id': pageUrl + '#webpage',
+  url: pageUrl,
+  name: p.titulo,
+  description: p.descripcion,
+  inLanguage: 'es-PE',
+  isPartOf: { '@id': homeUrl + '#website' },
+  about: p.tipo === 'atraccion'
+    ? { '@type': 'TouristAttraction', name: p.h1, description: p.descripcion }
+    : { '@id': homeUrl + '#puente-de-los-suspiros' },
+  breadcrumb: { '@id': pageUrl + '#breadcrumb' },
+  dateModified: p.actualizado,
+  mainEntity: { '@id': pageUrl + '#article' }
+};
+
+const article = {
+  '@type': 'Article',
+  '@id': pageUrl + '#article',
+  headline: p.h1,
+  description: p.descripcion,
+  inLanguage: 'es-PE',
+  mainEntityOfPage: { '@id': pageUrl + '#webpage' },
+  image: SITE + imagePath,
+  dateModified: p.actualizado,
+  author: { '@id': homeUrl + '#organization' },
+  publisher: { '@id': homeUrl + '#organization' }
+};
+
+const graph: Record<string, unknown>[] = [webPage, article, breadcrumb];
+
+if (p.tipo === 'atraccion') {
+  graph.push({
+    '@type': 'TouristAttraction',
+    '@id': pageUrl + '#lugar',
+    name: p.h1,
+    description: p.descripcion,
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Barranco',
+      addressRegion: 'Lima',
+      addressCountry: 'PE'
+    }
+  });
+}
+
+if (p.faq && p.faq.length) {
+  graph.push({
+    '@type': 'FAQPage',
+    '@id': pageUrl + '#faq',
+    mainEntity: p.faq.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a }
+    }))
+  });
+}
+
+const structuredData = { '@context': 'https://schema.org', '@graph': graph };
+const fechaLegible = new Date(p.actualizado + 'T00:00:00Z').toLocaleDateString('es-PE', {
+  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
+});
+---
+<BaseLayout
+  title={p.titulo}
+  description={p.descripcion}
+  imagePath={imagePath}
+  ogImageAlt={p.imagenAlt ?? p.h1}
+  ogType="article"
+  structuredData={structuredData}
+>
+  <nav aria-label="Ruta de navegación" class="border-b border-[#d8c8b2] bg-[#fffaf1]">
+    <ol class="mx-auto flex max-w-4xl flex-wrap items-center gap-x-2 gap-y-1 px-5 py-3 text-xs text-[#6b5a50] lg:px-8">
+      <li><a class="focus-ring font-semibold text-[#6e2430] underline" href="/">Inicio</a></li>
+      <li aria-hidden="true" class="text-[#d89a2b]">›</li>
+      <li><a class="focus-ring font-semibold text-[#6e2430] underline" href="/#guias">Guías</a></li>
+      <li aria-hidden="true" class="text-[#d89a2b]">›</li>
+      <li aria-current="page" class="font-semibold text-[#4a3d36]">{p.h1}</li>
+    </ol>
+  </nav>
+
+  <article class="mx-auto max-w-4xl px-5 py-12 lg:px-8">
+    <p class={'inline-flex rounded-full px-3 py-1 text-[.68rem] font-bold uppercase tracking-[.14em] ' + (grupoColor[p.grupo] ?? grupoColor.A)}>{p.grupoTitulo}</p>
+    <h1 class="serif mt-4 text-4xl font-bold leading-tight text-[#48151f] sm:text-5xl">{p.h1}</h1>
+    <p class="mt-5 text-lg leading-relaxed text-[#4e4037]" set:html={p.entradilla}></p>
+    <p class="mt-4 text-xs text-[#6b5a50]">
+      Revisión editorial: {fechaLegible}. Guía independiente del Puente de los Suspiros (Barranco, Lima, Perú). Verifica horarios, precios y condiciones antes de tu visita.
+    </p>
+
+    {p.imagen && (
+      <figure class="mt-8 overflow-hidden rounded-[2rem] bg-[#291e19] shadow-xl">
+        <img src={p.imagen} alt={p.imagenAlt ?? p.h1} class="aspect-[16/10] w-full object-cover" loading="lazy" decoding="async" />
+        {credito && (
+          <figcaption class="p-4 text-xs text-[#e6d8c8]">
+            <PhotoCredit locale="es" photo={credito} />
+          </figcaption>
+        )}
+      </figure>
+    )}
+
+    {p.secciones.length > 1 && (
+      <nav aria-label="Índice de la página" class="mt-10 rounded-2xl border border-[#d8c8b2] bg-[#fffaf1] p-5">
+        <p class="text-xs font-bold uppercase tracking-[.16em] text-[#6e2430]">En esta página</p>
+        <ul class="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+          {p.secciones.map((s) => (
+            <li><a class="focus-ring font-semibold text-[#4a3d36] underline hover:text-[#6e2430]" href={'#' + s.id}>{s.h2}</a></li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    {p.secciones.map((s) => (
+      <section id={s.id} class="mt-12 scroll-mt-24">
+        <h2 class="serif text-3xl font-bold text-[#48151f]">{s.h2}</h2>
+        <div class="mt-4 space-y-4 text-[1.02rem] leading-relaxed text-[#4e4037]">
+          {s.bloques.map((b) => {
+            if (b.tipo === 'parrafo') return <p set:html={b.html}></p>;
+            if (b.tipo === 'subtitulo') return <h3 class="pt-2 text-xl font-bold text-[#24574d]">{b.texto}</h3>;
+            if (b.tipo === 'lista') return (
+              <ul class="space-y-2 pl-1">
+                {b.items.map((it) => (
+                  <li class="flex gap-2"><span aria-hidden="true" class="text-[#d89a2b]">•</span><span set:html={it}></span></li>
+                ))}
+              </ul>
+            );
+            if (b.tipo === 'pasos') return (
+              <ol class="space-y-3">
+                {b.items.map((it, i) => (
+                  <li class="flex gap-4 rounded-2xl border border-[#e5d9c8] bg-white p-4">
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#24574d] text-sm font-bold text-white">{i + 1}</span>
+                    <div><p class="font-bold text-[#48151f]">{it.titulo}</p><p class="text-sm text-[#5e4e45]" set:html={it.texto}></p></div>
+                  </li>
+                ))}
+              </ol>
+            );
+            if (b.tipo === 'tabla') return (
+              <div class="overflow-x-auto rounded-2xl border border-[#d8c8b2]">
+                <table class="w-full border-collapse text-left text-sm">
+                  <thead class="bg-[#6e2430] text-white">
+                    <tr>{b.encabezados.map((h) => <th class="px-4 py-3 font-bold">{h}</th>)}</tr>
+                  </thead>
+                  <tbody>
+                    {b.filas.map((fila) => (
+                      <tr class="border-t border-[#e5d9c8] bg-white">
+                        {fila.map((celda) => <td class="px-4 py-3 align-top text-[#4e4037]" set:html={celda}></td>)}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            );
+            if (b.tipo === 'aviso') return (
+              <p class="rounded-2xl border border-[#d9b65d] bg-[#fff3c9] p-5 text-sm text-[#4a351d]" set:html={b.html}></p>
+            );
+            return (
+              <div class="grid gap-4 sm:grid-cols-2">
+                {b.items.map((it) => (
+                  <div class="rounded-2xl border border-[#d8c8b2] bg-[#fffaf1] p-5">
+                    <p class="font-bold text-[#48151f]">{it.titulo}</p>
+                    <p class="mt-1 text-sm text-[#5e4e45]" set:html={it.texto}></p>
+                  </div>
+                ))}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    ))}
+
+    {p.faq && p.faq.length > 0 && (
+      <section id="preguntas" class="mt-14 scroll-mt-24">
+        <h2 class="serif text-3xl font-bold text-[#48151f]">Preguntas frecuentes</h2>
+        <div class="mt-5 divide-y divide-[#d8c8b2] rounded-3xl border border-[#d8c8b2] bg-[#fffaf1] px-6 sm:px-8">
+          {p.faq.map((f) => (
+            <details class="group py-4">
+              <summary class="focus-ring cursor-pointer list-none pr-8 font-bold text-[#3b2d27] marker:hidden">{f.q}<span class="float-right text-[#6e2430] group-open:rotate-45">+</span></summary>
+              <p class="mt-3 text-[#5e4e45]" set:html={f.a}></p>
+            </details>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section id="fuentes" class="mt-14 scroll-mt-24">
+      <h2 class="serif text-3xl font-bold text-[#48151f]">Fuentes y verificación</h2>
+      <p class="mt-3 text-sm text-[#6b5b51]">Datos contrastados con fuentes públicas peruanas y con los registros oficiales de turismo. Cada fuente conserva su propia fecha.</p>
+      <ul class="mt-5 grid gap-3 sm:grid-cols-2">
+        {p.fuentes.map((f) => (
+          <li class="rounded-2xl border border-[#d8c8b2] bg-white p-4 text-sm">
+            <a class="focus-ring font-bold text-[#6e2430] underline" href={f.href} target="_blank" rel="external noopener noreferrer">{f.titulo}</a>
+            {f.texto && <span class="mt-1 block text-[#5e4e45]">{f.texto}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    {relacionadas.length > 0 && (
+      <section id="relacionadas" class="mt-14 scroll-mt-24">
+        <h2 class="serif text-3xl font-bold text-[#48151f]">Sigue con estas guías</h2>
+        <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {relacionadas.map((r) => (
+            <a class="focus-ring block rounded-2xl border border-[#d8c8b2] bg-[#fffaf1] p-5 no-underline hover:border-[#6e2430]" href={'/' + r.slug + '/'}>
+              <span class="block text-[.68rem] font-bold uppercase tracking-[.12em] text-[#24574d]">{r.grupoTitulo}</span>
+              <span class="serif mt-2 block text-lg font-bold text-[#48151f]">{r.h1}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <p class="mt-14 rounded-2xl border border-[#cdbda6] bg-[#fffaf1] p-5 text-sm text-[#54463e]">
+      Este sitio es un proyecto independiente de información para visitantes y no está afiliado a ninguna entidad gubernamental ni organización oficial. Puedes volver al <a class="font-bold text-[#6e2430] underline" href="/">inicio de la guía del Puente de los Suspiros</a> o consultar el <a class="font-bold text-[#6e2430] underline" href="/#guias">índice completo de guías</a>.
+    </p>
+  </article>
+</BaseLayout>

@@ -7,7 +7,8 @@ import Weather from '../components/Weather.astro';
 import SeasonalStrategy from '../components/SeasonalStrategy.astro';
 import Environment from '../components/Environment.astro';
 import Itineraries from '../components/Itineraries.astro';
-import Responsibility from '../components/Responsibility.astro';
+import Responsibility from './Responsibility.astro';
+import GuiaIndex from './GuiaIndex.astro';
 import { guide, buildPlaceSchema, clarification, type GuideContent } from '../data/guide';
 import { type Locale } from '../i18n';
 
@@ -67,7 +68,7 @@ const graphSchema = homeUrl ? {
       about: { '@id': placeSchema['@id'] },
       primaryImageOfPage: heroImage,
       datePublished: '2026-09-03',
-      dateModified: '2026-10-25',
+      dateModified: '2026-11-02',
       inLanguage: locale === 'en' ? 'en' : 'es-PE'
     },
     {
@@ -295,6 +296,8 @@ const s = g.stats;
   <Itineraries locale={locale} />
 
   <Responsibility locale={locale} />
+
+  <GuiaIndex />
 
   <section id="fuentes" aria-labelledby="fuentes-titulo" class="bg-[#6e2430] py-16 text-white">
     <div class="mx-auto max-w-7xl px-5 lg:px-8">

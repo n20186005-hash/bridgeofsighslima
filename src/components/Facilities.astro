@@ -35,14 +35,14 @@ const t = locale === 'en'
       h2: 'How to sort out basic services near the bridge',
       intro: 'The bridge sits within a pedestrian historic center, so some services are not at your doorstep. This guide lists <strong>categories</strong> of services and where they are usually found in Barranco, without promoting any establishment or receiving payments from businesses.',
       locate: 'How to locate by type: ',
-      neutral: 'Neutrality note: this site is an independent project. It does not mention or recommend specific brands or businesses: it only indicates service categories. Verify availability, hours, access and conditions at the time of your visit.'
+      neutral: 'Neutrality note: this site is an independent project. It does not promote brands or receive payments: it usually indicates service categories, and when a specific establishment is named it is for information only and always with a verified date.'
     }
   : {
       eyebrow: 'Servicios y comodidades',
       h2: 'Cómo resolver servicios básicos cerca del puente',
       intro: 'El puente está dentro de un casco histórico peatonal, así que algunos servicios no están a su puerta. Esta guía enumera <strong>categorías</strong> de servicios y dónde suelen encontrarse en Barranco, sin promover ningún establecimiento ni recibir pagos de comercios.',
       locate: 'Cómo ubicar por tipo: ',
-      neutral: 'Nota de neutralidad: este sitio es un proyecto independiente. No menciona ni recomienda marcas ni comercios específicos: solo indica categorías de servicios. Verifica disponibilidad, horarios, accesos y condiciones en el momento de tu visita.'
+      neutral: 'Nota de neutralidad: este sitio es un proyecto independiente. No promueve marcas ni recibe pagos: por lo general indica categorías de servicios y, cuando cita un establecimiento concreto, lo hace solo con fines informativos y con fecha de verificación. Confirma disponibilidad, horarios, accesos y condiciones en el momento de tu visita.'
     };
 ---
 <section id="servicios" aria-labelledby="servicios-titulo" class="bg-[#fffaf1] py-20">
@@ -56,7 +56,7 @@ const t = locale === 'en'
         <article class="flex flex-col rounded-3xl border border-[#d8c8b2] bg-white p-6 shadow-sm">
           <div class="flex items-center justify-between gap-4">
             <span class="serif text-2xl font-bold text-[#d89a2b]">{f.numero}</span>
-            <span class="rounded-full bg-[#24574d]/10 px-3 py-1 text-[.68rem] font-bold uppercase tracking-[.12em] text-[#24574d]">Sin marcas</span>
+            <span class="rounded-full bg-[#24574d]/10 px-3 py-1 text-[.68rem] font-bold uppercase tracking-[.12em] text-[#24574d]">Categoría</span>
           </div>
           <h3 class="serif mt-4 text-xl font-bold text-[#48151f]">{f.titulo}</h3>
           <p class="mt-2 flex-1 text-[.95rem] text-[#5e4e45]">{f.texto}</p>

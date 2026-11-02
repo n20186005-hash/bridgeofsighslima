@@ -1,0 +1,12 @@
+---
+import GuiaArticle from '../components/GuiaArticle.astro';
+import type { GuiaPage } from '../data/guias/types';
+import { guias } from '../data/guias';
+
+export function getStaticPaths() {
+  return guias.map((pagina) => ({ params: { slug: pagina.slug }, props: { pagina } }));
+}
+
+const { pagina } = Astro.props as { pagina: GuiaPage };
+---
+<GuiaArticle pagina={pagina} />

@@ -10,6 +10,7 @@ interface Props {
   imagePath?: string;
   ogImageAlt?: string;
   noindex?: boolean;
+  ogType?: 'website' | 'article';
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
   locale?: Locale;
 }
@@ -20,6 +21,7 @@ const {
   imagePath = '/og-cover.svg',
   ogImageAlt = '',
   noindex = false,
+  ogType = 'website',
   structuredData,
   locale = getLocale(Astro.currentLocale)
 } = Astro.props;
@@ -30,15 +32,23 @@ const schemaItems = structuredData ? (Array.isArray(structuredData) ? structured
 
 const meta = localeMeta[locale];
 
-// Hreflang solo para la página de inicio (única bilingüe por ahora).
+// Hreflang: la portada es la única página bilingüe (/ y /en/). El resto de
+// páginas indexables solo existen en español, por lo que se declaran como
+// versión única mediante una referencia propia en es-PE y x-default.
 const stripped = Astro.url.pathname.replace(/^\/en\//, '/');
 const isHome = stripped === '/';
 const alternates: { hreflang: string; href: string }[] = [];
-if (isHome && Astro.site) {
+if (Astro.site) {
   const home = Astro.site.href.replace(/\/$/, '');
-  alternates.push({ hreflang: 'es-PE', href: home + '/' });
-  alternates.push({ hreflang: 'en', href: home + '/en/' });
-  alternates.push({ hreflang: 'x-default', href: home + '/' });
+  if (isHome) {
+    alternates.push({ hreflang: 'es-PE', href: home + '/' });
+    alternates.push({ hreflang: 'en', href: home + '/en/' });
+    alternates.push({ hreflang: 'x-default', href: home + '/' });
+  } else if (!noindex) {
+    const self = new URL(Astro.url.pathname, Astro.site).href;
+    alternates.push({ hreflang: 'es-PE', href: self });
+    alternates.push({ hreflang: 'x-default', href: self });
+  }
 }
 ---
 <!doctype html>
@@ -65,7 +75,7 @@ if (isHome && Astro.site) {
     <meta name="apple-mobile-web-app-title" content="Puente de los Suspiros" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta property="og:locale" content={meta.ogLocale} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="Puente de los Suspiros · Barranco, Lima — Guía de visita" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />

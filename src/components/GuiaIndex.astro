@@ -1,0 +1,44 @@
+---
+// Índice de las guías temáticas publicado en la portada (ancla #guias).
+import { grupos, guiasPorGrupo } from '../data/guias';
+
+const total = grupos.reduce((n, g) => n + guiasPorGrupo(g.letra).length, 0);
+---
+<section id="guias" aria-labelledby="guias-titulo" class="border-y border-[#d8c8b2] bg-white py-20">
+  <div class="mx-auto max-w-7xl px-5 lg:px-8">
+    <p class="text-sm font-bold uppercase tracking-[.18em] text-[#24574d]">Guías por tema</p>
+    <h2 id="guias-titulo" class="serif mt-3 max-w-4xl text-4xl font-bold text-[#48151f] sm:text-5xl">Todo lo que puedes consultar antes y durante tu visita</h2>
+    <p class="mt-5 max-w-3xl text-lg text-[#594a41]">
+      Además de esta portada, la guía se amplía en <strong>{total} páginas temáticas en español</strong> organizadas por bloques: historia, información práctica, transporte, lugares del entorno, dónde comer y rutas sugeridas. Cada página se centra en una sola necesidad del visitante y enlaza con las demás.
+    </p>
+
+    <div class="mt-12 space-y-12">
+      {grupos.map((g) => {
+        const lista = guiasPorGrupo(g.letra);
+        return (
+          <div>
+            <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <h3 class="serif text-2xl font-bold text-[#48151f]">{g.titulo}</h3>
+              <span class="rounded-full bg-[#6e2430]/10 px-3 py-1 text-[.68rem] font-bold uppercase tracking-[.12em] text-[#6e2430]">{lista.length} páginas</span>
+            </div>
+            <p class="mt-2 max-w-3xl text-[#5e4e45]">{g.descripcion}</p>
+            <ul class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {lista.map((p) => (
+                <li>
+                  <a class="focus-ring flex h-full flex-col rounded-2xl border border-[#d8c8b2] bg-[#fffaf1] p-5 no-underline hover:border-[#6e2430] hover:shadow-sm" href={'/' + p.slug + '/'}>
+                    <span class="serif text-lg font-bold text-[#48151f]">{p.h1}</span>
+                    <span class="mt-2 line-clamp-3 text-sm text-[#5e4e45]">{p.descripcion}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </div>
+
+    <p class="mt-10 rounded-2xl border border-[#cdbda6] bg-[#fffaf1] p-5 text-sm text-[#54463e]">
+      Las {total} páginas son material editorial independiente. No sustituyen los avisos oficiales de la Municipalidad de Barranco, MINCETUR o PROMPERÚ, cuyas fuentes se citan en cada página junto con la fecha de revisión.
+    </p>
+  </div>
+</section>
