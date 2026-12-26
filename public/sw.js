@@ -1,7 +1,7 @@
 // Service Worker de la Guía del Puente de los Suspiros.
 // Estrategia: network-first para navegación (con respaldo offline al inicio
 // del sitio) y cache-first para el resto de recursos estáticos del mismo origen.
-const CACHE = 'puente-suspiros-v2-2026-10-25';
+const CACHE = 'puente-suspiros-v3-2026-12-26';
 const SHELL = ['/', '/site.webmanifest', '/icon-192.png', '/icon-512.png', '/favicon.svg'];
 
 self.addEventListener('install', (event) => {

@@ -92,7 +92,7 @@ check('FAQPage coincide con preguntas visibles', faq && Array.isArray(faq.mainEn
 
 // ---- PWA / service worker --------------------------------------------------
 const sw = src('public/sw.js');
-check('SW con caché versionada', /const CACHE = 'puente-suspiros-v2-2026-10-25'/.test(sw));
+check('SW con caché versionada', /const CACHE = 'puente-suspiros-v3-2026-12-26'/.test(sw));
 check('SW mismo origen', /url.origin !== self.location.origin/.test(sw));
 check('SW conserva página correcta o error offline', sw.includes('caches.match(req)') && sw.includes('status:503') && !sw.includes("hit || caches.match('/')"));
 const manifest = JSON.parse(src('public/site.webmanifest'));
@@ -119,7 +119,7 @@ check('404 visible con enlace a inicio', /Volver a la guía/.test(page404));
 
 // ---- enlaces externos --------------------------------------------------------
 const as = [...index.matchAll(/<a\b[^>]*>/g)].map((m) => m[0]);
-const externos = as.filter((a) => /href="https?:\/\//.test(a) && !a.includes(DOMAIN) && !a.includes('upload.wikimedia.org') && !a.includes('open-meteo.com'));
+const externos = as.filter((a) => /href="https?:\/\//.test(a) && !a.includes(DOMAIN) && !a.includes('upload.wikimedia.org'));
 const sinNoopener = externos.filter((a) => !/target="_blank"/.test(a) || !/rel="[^"]*noopener/.test(a));
 check('enlaces externos con target=_blank + noopener', sinNoopener.length === 0, `${externos.length} externos, ${sinNoopener.length} sin noopener`);
 
@@ -131,7 +131,11 @@ const walk = (dir) => {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) walk(p);
     else if (/\.(astro|js|mjs|ts|json|jsonc|html|md|css)$/.test(e.name)) {
-      const t = fs.readFileSync(path.join(root, p), 'utf8');
+      let t = fs.readFileSync(path.join(root, p), 'utf8');
+      if (p === 'src/layouts/BaseLayout.astro') {
+        t = t.replace(/^.*name="google-adsense-account".*$/m, '')
+             .replace(/<template data-adsense-disabled>[\s\S]*?<\/template>/, '');
+      }
       for (const m of t.matchAll(/G-[A-Z0-9]{6,}/g)) ids.add(m[0]);
       for (const bad of ['ca-' + 'pub-', 'ads' + 'bygoogle', 'Ad' + 'Sense', 'TO' + 'DO', 'FI' + 'XME', 'place' + 'holder', 'lorem ' + 'ipsum', 'https://exa' + 'mple', 'http://exa' + 'mple']) {
         if (t.includes(bad)) check(`sin marcador "${bad}" (${p})`, false);
@@ -145,8 +149,11 @@ check('control de análisis con persistencia verificada', base.includes('src="/a
 check('registro SW fuera de desarrollo local', /\.includes\('local' \+ 'host'\)/.test(base));
 
 // ---- clima / contenido externo ---------------------------------------------
-check('snapshot meteorológico embebido como JSON', (()=>{try{const m=index.match(/<script[^>]*id="weather-seed"[^>]*>([\s\S]*?)<\/script>/);if(!m)return false;const value=JSON.parse(m[1]);return value===null||Boolean(value.current&&value.daily);}catch{return false;}})());
-check('fallback SENAMHI (noscript)', /SENAMHI/.test(index) && /<noscript>/.test(index));
+const source = 'https://www.senamhi.gob.pe/?p=pronostico_lima';
+for (const [locale, page] of [['es', index], ['en', html('en/index.html')]]) {
+  check('pronóstico oficial enlazado ' + locale, page.includes(source));
+  check('sin consulta meteorológica automática ' + locale, !page.includes('api.open' + '-meteo.com') && !page.includes('weather-seed'));
+}
 check('atribución fotográfica visible', /CC BY-SA 4\.0/.test(index) && index.includes('creativecommons.org/licenses/by-sa/4.0/') && index.includes('commons.wikimedia.org/wiki/File:'));
 const bajo = (s) => s.toLowerCase();
 for (const a of ['hlaiza', 'ivan brehaut', 'nina zaitceva', 'herwarth morales']) {

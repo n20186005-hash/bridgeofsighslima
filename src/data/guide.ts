@@ -381,11 +381,6 @@ export const guide: Record<Locale, GuideContent> = {
           "href": "https://andina.pe/agencia/galeria-puente-los-suspiros-reabrio-tras-seis-meses-trabajos-conservacion-sus-150-anos-30238.aspx"
         },
         {
-          "title": "Open-Meteo · datos meteorológicos",
-          "text": "Fuente de datos del pronóstico en vivo de esta guía.",
-          "href": "https://open-meteo.com/"
-        },
-        {
           "title": "SENAMHI · meteorología del Perú",
           "text": "Servicio Nacional de Meteorología e Hidrología: fuente oficial para contrastar el clima.",
           "href": "https://www.senamhi.gob.pe/"
@@ -786,11 +781,6 @@ export const guide: Record<Locale, GuideContent> = {
           "title": "Andina · official news agency",
           "text": "Note on the 2026 reopening after six months of conservation and reinforcement.",
           "href": "https://andina.pe/agencia/galeria-puente-los-suspiros-reabrio-tras-seis-meses-trabajos-conservacion-sus-150-anos-30238.aspx"
-        },
-        {
-          "title": "Open-Meteo · weather data",
-          "text": "Data source for this guide’s live forecast.",
-          "href": "https://open-meteo.com/"
         },
         {
           "title": "SENAMHI · meteorology of Peru",
